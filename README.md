@@ -6,7 +6,7 @@
 ![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat&logo=numpy&logoColor=white)
 ![Matplotlib](https://img.shields.io/badge/Matplotlib-11557C?style=flat&logoColor=white)
 
-> A complete marketing analytics system that segments customers and predicts churn — the kind of analysis used by agencies like **GALE** for brands like **Starbucks, Uber, Delta and Hard Rock**.
+> A complete marketing analytics system that segments customers and predicts churn — the kind of analysis used by agencies  for brands like **Starbucks, Uber, Delta and Hard Rock**.
 
 ---
 
