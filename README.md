@@ -131,14 +131,22 @@ code .
 ### 3. Set Up Virtual Environment
 
 ```bash
-# Create and activate virtual environment
 python -m venv venv
+```
 
-# Mac/Linux
-source venv/bin/activate
+Activate it:
 
-# Windows
+**Windows (PowerShell)**
+```powershell
 venv\Scripts\activate
+```
+
+> If you get an execution policy error, run this once first:
+> `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`
+
+**Mac / Linux**
+```bash
+source venv/bin/activate
 ```
 
 ### 4. Install Dependencies
