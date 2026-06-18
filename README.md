@@ -113,12 +113,14 @@ WHERE monthly_spend > 200 AND churn = 1;
 
 ---
 
-## Run Locally
+## Run Locally (VS Code)
 
-### Option 1 — VS Code (Recommended)
+### 1. Install VS Code Extensions
 
-1. Install extensions: **Python** and **Jupyter** (both by Microsoft)
-2. Clone the repo and open it:
+- **Python** (Microsoft)
+- **Jupyter** (Microsoft)
+
+### 2. Clone and Open
 
 ```bash
 git clone https://github.com/adithyaraghavv/customer-churn-segmentation.git
@@ -126,30 +128,43 @@ cd customer-churn-segmentation
 code .
 ```
 
-3. Create a virtual environment:
+### 3. Set Up Virtual Environment
 
 ```bash
+# Create and activate virtual environment
 python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install scikit-learn pandas numpy matplotlib seaborn
+
+# Mac/Linux
+source venv/bin/activate
+
+# Windows
+venv\Scripts\activate
 ```
 
-4. Open `customer_churn_segmentation.ipynb` in VS Code and run cells with `Shift+Enter`
-
-### Option 2 — Jupyter Notebook
+### 4. Install Dependencies
 
 ```bash
-git clone https://github.com/adithyaraghavv/customer-churn-segmentation.git
-cd customer-churn-segmentation
-pip install scikit-learn pandas numpy matplotlib seaborn
-jupyter notebook customer_churn_segmentation.ipynb
+pip install -r requirements.txt
 ```
 
-### Option 3 — Python Script
+### 5. Run
 
+**As a Python script:**
 ```bash
 python app.py
 ```
+
+**As a Jupyter Notebook:**
+
+Open `customer_churn_segmentation.ipynb` in VS Code, select the `venv` kernel from the top-right, and run cells with `Shift+Enter`.
+
+### Output Files Generated
+
+| File | Description |
+|------|-------------|
+| `dashboard.png` | 6-panel business dashboard |
+| `model.pkl` | Saved Random Forest model |
+| `customers_with_segments.csv` | Full dataset with segments and churn scores |
 
 ---
 
