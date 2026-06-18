@@ -1,4 +1,4 @@
-# 📊 Customer Segmentation & Churn Prediction System
+# Customer Segmentation & Churn Prediction System
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
 ![Scikit-learn](https://img.shields.io/badge/Scikit--learn-F7931E?style=flat&logo=scikit-learn&logoColor=white)
@@ -6,11 +6,11 @@
 ![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat&logo=numpy&logoColor=white)
 ![Matplotlib](https://img.shields.io/badge/Matplotlib-11557C?style=flat&logoColor=white)
 
-> A complete marketing analytics system that segments customers and predicts churn — the kind of analysis used by agencies  for brands like **Starbucks, Uber, Delta and Hard Rock**.
+A complete marketing analytics system that segments customers and predicts churn — the kind of analysis used by agencies for brands like **Starbucks, Uber, Delta, and Hard Rock**.
 
 ---
 
-## 🎯 Problem Statement
+## Problem Statement
 
 Marketing agencies and brands face a critical challenge:
 - Which customers are about to **leave (churn)**?
@@ -21,46 +21,45 @@ This project solves all three using machine learning.
 
 ---
 
-## 🧠 How It Works
+## How It Works
+
+```
 Raw Customer Data (5000 customers)
-↓
-SQL-Style Business Analysis
-↓
-┌───────────────────────────┐
-│                           │
-▼                           ▼
-KMeans Clustering        Random Forest
-(Segmentation)           (Churn Prediction)
-│                           │
-▼                           ▼
-4 Customer Segments      Churn Probability
-Champions / Loyal /      per Customer
-At Risk / Lost
-│                           │
-└───────────┬───────────────┘
-▼
-Business Dashboard + Insights
-Revenue at Risk + Recommendations
+          |
+  SQL-Style Business Analysis
+          |
+  ________|________
+ |                 |
+ v                 v
+KMeans          Random Forest
+Clustering      Churn Prediction
+(Segmentation)  (Probability)
+ |                 |
+ |_________________|
+          |
+  Business Dashboard + Insights
+  Revenue at Risk + Recommendations
+```
 
 ---
 
-## 📊 Dashboard Preview
+## Dashboard Preview
 
 ![Customer Segmentation Dashboard](dashboard.png)
 
 ---
 
-## ✨ Key Features
+## Key Features
 
-- 🔍 **Customer Segmentation** — KMeans clustering groups customers into 4 actionable segments based on RFM behaviour
-- 🔮 **Churn Prediction** — Random Forest classifier predicts churn with high accuracy
-- 🗄️ **SQL-Style Analysis** — Business queries to identify high-value customers at risk
-- 📈 **Visual Dashboard** — 4-chart executive dashboard for non-technical stakeholders
-- 💰 **Revenue Impact** — Calculates exact monthly revenue at risk from churning customers
+- **Customer Segmentation** — KMeans clustering groups customers into 4 actionable segments based on RFM behaviour
+- **Churn Prediction** — Random Forest classifier predicts churn with high accuracy
+- **SQL-Style Analysis** — Business queries to identify high-value customers at risk
+- **Visual Dashboard** — 4-chart executive dashboard for non-technical stakeholders
+- **Revenue Impact** — Calculates exact monthly revenue at risk from churning customers
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Tool | Purpose |
 |------|---------|
@@ -73,31 +72,30 @@ Revenue at Risk + Recommendations
 
 ---
 
-## 👥 Customer Segments
+## Customer Segments
 
 | Segment | Characteristics | Business Action |
 |---------|----------------|-----------------|
-| 🏆 Champions | High spend, high frequency, long tenure | VIP rewards, brand ambassadors |
-| ❤️ Loyal Customers | Long tenure, consistent purchasing | Loyalty upgrades, early access |
-| ⚠️ At Risk | Decreasing recency and frequency | Win-back campaigns, discounts |
-| 💔 Lost Customers | Low frequency, low spend, inactive | Re-engagement emails, surveys |
+| Champions | High spend, high frequency, long tenure | VIP rewards, brand ambassadors |
+| Loyal Customers | Long tenure, consistent purchasing | Loyalty upgrades, early access |
+| At Risk | Decreasing recency and frequency | Win-back campaigns, discounts |
+| Lost Customers | Low frequency, low spend, inactive | Re-engagement emails, surveys |
 
 ---
 
-## 📈 Model Performance
+## Model Performance
 
 The Random Forest churn prediction model evaluates on:
 
 - **Precision** — Of all predicted churners, how many actually churned?
-- **Recall** — Of all actual churners, how many did we catch? *(Most important metric)*
+- **Recall** — Of all actual churners, how many did we catch? *(most important metric)*
 - **F1-Score** — Balance between Precision and Recall
 - **Feature Importance** — Which factors drive churn the most?
 
 ---
 
-## 🗄️ SQL Analysis Included
+## SQL Analysis Included
 
-The project includes SQL-style business queries equivalent to:
 ```sql
 -- Average profile of churned vs active customers
 SELECT churn_status,
@@ -115,17 +113,47 @@ WHERE monthly_spend > 200 AND churn = 1;
 
 ---
 
-## 🚀 Run Locally
+## Run Locally
+
+### Option 1 — VS Code (Recommended)
+
+1. Install extensions: **Python** and **Jupyter** (both by Microsoft)
+2. Clone the repo and open it:
+
 ```bash
-git clone https://github.com/adithyaraghavv/customer-churn-segmentation
+git clone https://github.com/adithyaraghavv/customer-churn-segmentation.git
+cd customer-churn-segmentation
+code .
+```
+
+3. Create a virtual environment:
+
+```bash
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install scikit-learn pandas numpy matplotlib seaborn
+```
+
+4. Open `customer_churn_segmentation.ipynb` in VS Code and run cells with `Shift+Enter`
+
+### Option 2 — Jupyter Notebook
+
+```bash
+git clone https://github.com/adithyaraghavv/customer-churn-segmentation.git
 cd customer-churn-segmentation
 pip install scikit-learn pandas numpy matplotlib seaborn
 jupyter notebook customer_churn_segmentation.ipynb
 ```
 
+### Option 3 — Python Script
+
+```bash
+python app.py
+```
+
 ---
 
-## 💡 Business Impact
+## Business Impact
 
 This system directly enables:
 - Targeted retention campaigns for At Risk customers
@@ -136,33 +164,35 @@ This system directly enables:
 
 ---
 
-## 🏢 Real World Application
+## Real World Application
 
 This type of analysis is used by marketing agencies like **GALE** for brands including:
 
 | Brand | Use Case |
 |-------|---------|
-| ☕ Starbucks | Rewards program segmentation |
-| 🚗 Uber | Rider retention campaigns |
-| ✈️ Delta | SkyMiles loyalty tiers |
-| 🎸 Hard Rock | VIP customer identification |
+| Starbucks | Rewards program segmentation |
+| Uber | Rider retention campaigns |
+| Delta | SkyMiles loyalty tiers |
+| Hard Rock | VIP customer identification |
 
 ---
 
-## 📁 Project Structure
+## Project Structure
+
+```
 customer-churn-segmentation/
-├── customer_churn_segmentation.ipynb   # Main notebook with all code
-├── dashboard.png                        # Business dashboard output
-└── README.md                           # Project documentation
-
+├── customer_churn_segmentation.ipynb   # Main notebook with all code and outputs
+├── app.py                              # Standalone Python script
+├── dashboard.png                       # Generated business dashboard
+├── requirements.txt                    # Python dependencies
+└── README.md                          # Project documentation
+```
 
 ---
 
-## 👨‍💻 Author
+## Author
 
 **Adithya Raghav V** — AI & Data Engineer
+
 - GitHub: [github.com/adithyaraghavv](https://github.com/adithyaraghavv)
 - LinkedIn: [linkedin.com/in/adithya-raghav-v](https://linkedin.com/in/adithya-raghav-v)
-
-
-
