@@ -134,7 +134,8 @@ def train_model(df):
     model = RandomForestClassifier(
         n_estimators=100,
         random_state=RANDOM_STATE,
-        max_depth=10
+        max_depth=10,
+        class_weight='balanced'
     )
     model.fit(X_train, y_train)
     y_pred = model.predict(X_test)
