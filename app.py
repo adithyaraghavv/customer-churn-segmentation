@@ -1,192 +1,93 @@
-!pip install scikit-learn pandas numpy matplotlib seaborn -q
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
-from sklearn.preprocessing import StandardScaler
-from sklearn.cluster import KMeans
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import classification_report, confusion_matrix
-import warnings
-warnings.filterwarnings('ignore')
-print(" Done!")
+"""Streamlit app: explore churn risk, segments and the retention business case.
+
+Run with:  streamlit run app.py
+"""
+import tempfile
+from pathlib import Path
+
+import streamlit as st
+
+from churn import business, data, pipeline, report
+
+st.set_page_config(page_title="Customer churn & segmentation", layout="wide")
+st.title("Customer segmentation & churn prediction")
+st.caption("Public IBM Telco dataset (7,043 customers). Business numbers use the "
+           "assumptions you set in the sidebar; they are not real campaign results.")
 
 
+@st.cache_data(show_spinner="Loading data (downloads on first run)...")
+def load():
+    return data.load_data()
 
 
-# Generate realistic customer dataset (like Starbucks/Uber customers)
-np.random.seed(42)
-n_customers = 5000
-
-data = {
-    'customer_id': range(1, n_customers + 1),
-    'age': np.random.randint(18, 70, n_customers),
-    'tenure_months': np.random.randint(1, 60, n_customers),
-    'monthly_spend': np.random.uniform(10, 500, n_customers).round(2),
-    'purchase_frequency': np.random.randint(1, 30, n_customers),
-    'last_purchase_days': np.random.randint(1, 180, n_customers),
-    'loyalty_points': np.random.randint(0, 10000, n_customers),
-    'support_tickets': np.random.randint(0, 10, n_customers),
-    'app_sessions': np.random.randint(0, 100, n_customers),
-    'discount_used': np.random.randint(0, 20, n_customers),
-}
-
-df = pd.DataFrame(data)
-
-# Create churn label (realistic logic)
-df['churn'] = (
-    (df['last_purchase_days'] > 90) |
-    (df['purchase_frequency'] < 3) |
-    (df['monthly_spend'] < 20)
-).astype(int)
-
-print(f"Dataset created: {df.shape}")
-print(f"Churn Rate: {df['churn'].mean():.1%}")
-df.head()
+@st.cache_data(show_spinner="Training models (about 15 seconds)...")
+def analyse(df):
+    return pipeline.run_analysis(df)
 
 
-# SQL-style analysis using pandas (shows SQL knowledge)
-print("=== SQL-Style Business Analysis ===\n")
+try:
+    df = load()
+except data.DataError as exc:
+    st.error(str(exc))
+    st.stop()
 
-# Query 1: Average spend by churn status
-print("-- AVG Monthly Spend by Churn Status --")
-query1 = df.groupby('churn').agg(
-    avg_spend=('monthly_spend', 'mean'),
-    avg_tenure=('tenure_months', 'mean'),
-    avg_frequency=('purchase_frequency', 'mean'),
-    customer_count=('customer_id', 'count')
-).round(2)
-print(query1)
+res = analyse(df)
+test = res["scored_test_customers"]
 
-# Query 2: High value customers at risk
-print("\n-- High Value Customers At Risk of Churn --")
-high_value_churn = df[
-    (df['monthly_spend'] > 200) &
-    (df['churn'] == 1)
-][['customer_id', 'monthly_spend', 'tenure_months', 'last_purchase_days']]
-print(f"Count: {len(high_value_churn)}")
-print(high_value_churn.head())
+st.sidebar.header("Business assumptions")
+offer_cost = st.sidebar.slider("Cost of one retention offer ($)", 0, 200, 20)
+save_rate = st.sidebar.slider("Share of would-be churners the offer keeps", 0.0, 1.0, 0.30, 0.05)
+horizon = st.sidebar.slider("Months of revenue a saved customer is worth", 1, 36, 12)
+a = business.Assumptions(offer_cost, save_rate, horizon)
+curve = business.targeting_curve(test["churn"], test["churn_probability"], test["MonthlyCharges"], a)
+best = business.summarize(curve)
 
-# Customer Segmentation using KMeans clustering
-features_cluster = ['monthly_spend', 'purchase_frequency',
-                    'tenure_months', 'loyalty_points']
+tab1, tab2, tab3, tab4, tab5 = st.tabs(
+    ["Model", "Segments", "At-risk customers", "Business case", "Full dashboard"])
 
-scaler = StandardScaler()
-X_scaled = scaler.fit_transform(df[features_cluster])
+with tab1:
+    m, b = res["test_metrics"], res["baseline_test_metrics"]
+    c = st.columns(4)
+    c[0].metric("ROC-AUC (held-out)", f"{m['roc_auc']:.3f}", help="0.5 = random guessing")
+    c[1].metric("PR-AUC", f"{m['pr_auc']:.3f}", help=f"Always-'stay' baseline: {b['pr_auc']:.3f}")
+    c[2].metric("Precision", f"{m['precision']:.2f}")
+    c[3].metric("Recall", f"{m['recall']:.2f}")
+    st.write(f"Best model by cross-validation: **{res['best_model'].replace('_', ' ')}**, "
+             f"threshold {res['threshold']:.2f}, evaluated on {res['n_test']:,} customers "
+             "the model never saw while training.")
+    st.dataframe({k: {kk: round(vv, 3) for kk, vv in v.items()} for k, v in res["cv_results"].items()})
+    st.subheader("What drives churn")
+    st.bar_chart({i["feature"]: i["auc_drop"] for i in res["feature_importance"]})
 
-# Find optimal clusters
-kmeans = KMeans(n_clusters=4, random_state=42, n_init=10)
-df['segment'] = kmeans.fit_predict(X_scaled)
+with tab2:
+    seg = res["segmentation"]
+    st.write(f"{seg['k']} segments (KMeans on tenure, monthly charges, add-on services). "
+             f"Bootstrap stability (ARI): {seg['bootstrap_stability_ari']:.2f}.")
+    st.dataframe(res["segments"], hide_index=True)
+    st.subheader("Churn by contract type (SQL)")
+    st.dataframe(res["sql"]["churn_by_contract"], hide_index=True)
 
-# Label segments
-segment_map = {
-    df.groupby('segment')['monthly_spend'].mean().idxmax(): 'Champions',
-    df.groupby('segment')['tenure_months'].mean().idxmax(): 'Loyal Customers',
-    df.groupby('segment')['last_purchase_days'].mean().idxmax(): 'At Risk',
-    df.groupby('segment')['purchase_frequency'].mean().idxmin(): 'Lost Customers'
-}
+with tab3:
+    n = st.slider("Show top N customers by churn risk", 10, 200, 50, 10)
+    top = test.sort_values("churn_probability", ascending=False).head(n)
+    st.dataframe(top[["customerID", "Contract", "MonthlyCharges", "churn_probability"]],
+                 hide_index=True)
+    st.download_button("Download as CSV", top.to_csv(index=False), "at_risk_customers.csv")
 
-# Handle duplicate keys
-segments_labeled = []
-used = set()
-for idx, row in df.iterrows():
-    seg = row['segment']
-    label = segment_map.get(seg, f'Segment {seg}')
-    segments_labeled.append(label)
-df['segment_name'] = segments_labeled
+with tab4:
+    if best["contact"] == 0:
+        st.warning("With these assumptions no retention offer pays for itself.")
+    else:
+        st.success(f"Best plan: contact the {best['contact']:,} highest-risk customers "
+                   f"({best['pct_contacted']:.0%}) for a net value of ${best['net_value']:,.0f}.")
+        st.write(f"Contacting everyone would net ${best['net_if_contact_everyone']:,.0f}; "
+                 f"contacting the same number at random ${best['net_if_random_same_count']:,.0f}.")
+    st.line_chart(curve.set_index("pct_contacted")["cumulative_net"])
 
-print(" Segmentation Done!")
-print(df['segment_name'].value_counts())
-
-
-# Churn Prediction using Random Forest
-features = ['age', 'tenure_months', 'monthly_spend',
-            'purchase_frequency', 'last_purchase_days',
-            'loyalty_points', 'support_tickets',
-            'app_sessions', 'discount_used']
-
-X = df[features]
-y = df['churn']
-
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42
-)
-
-model = RandomForestClassifier(
-    n_estimators=100,
-    random_state=42,
-    max_depth=10
-)
-model.fit(X_train, y_train)
-y_pred = model.predict(X_test)
-
-print("Model Trained!")
-print("\n=== Classification Report ===")
-print(classification_report(y_test, y_pred))
-print(f"Model Accuracy: {model.score(X_test, y_test):.1%}")
-
-fig, axes = plt.subplots(2, 2, figsize=(14, 10))
-fig.suptitle('Customer Segmentation & Churn Analysis Dashboard',
-             fontsize=16, fontweight='bold')
-
-# Plot 1: Churn Distribution
-axes[0,0].pie(df['churn'].value_counts(),
-              labels=['Active', 'Churned'],
-              colors=['#2ecc71', '#e74c3c'],
-              autopct='%1.1f%%', startangle=90)
-axes[0,0].set_title('Customer Churn Distribution')
-
-# Plot 2: Customer Segments
-segment_counts = df['segment_name'].value_counts()
-axes[0,1].bar(segment_counts.index, segment_counts.values,
-              color=['#3498db', '#2ecc71', '#f39c12', '#e74c3c'])
-axes[0,1].set_title('Customer Segments')
-axes[0,1].set_xlabel('Segment')
-axes[0,1].set_ylabel('Count')
-axes[0,1].tick_params(axis='x', rotation=15)
-
-# Plot 3: Feature Importance
-feat_imp = pd.Series(model.feature_importances_, index=features)
-feat_imp.sort_values().plot(kind='barh', ax=axes[1,0], color='#3498db')
-axes[1,0].set_title('Feature Importance for Churn Prediction')
-
-# Plot 4: Monthly Spend by Segment
-df.groupby('segment_name')['monthly_spend'].mean().plot(
-    kind='bar', ax=axes[1,1], color='#9b59b6'
-)
-axes[1,1].set_title('Avg Monthly Spend by Segment')
-axes[1,1].set_xlabel('Segment')
-axes[1,1].set_ylabel('Avg Spend ($)')
-axes[1,1].tick_params(axis='x', rotation=15)
-
-plt.tight_layout()
-plt.savefig('dashboard.png', dpi=150, bbox_inches='tight')
-plt.show()
-print(" Dashboard saved!")
-
-print("=" * 50)
-print(" BUSINESS INSIGHTS REPORT")
-print("=" * 50)
-
-total = len(df)
-churned = df['churn'].sum()
-revenue_at_risk = df[df['churn']==1]['monthly_spend'].sum()
-
-print(f"\n Total Customers: {total:,}")
-print(f"Churned Customers: {churned:,} ({churned/total:.1%})")
-print(f" Monthly Revenue at Risk: ${revenue_at_risk:,.2f}")
-
-print("\n Segment Analysis:")
-segment_analysis = df.groupby('segment_name').agg(
-    customers=('customer_id', 'count'),
-    avg_spend=('monthly_spend', 'mean'),
-    churn_rate=('churn', 'mean')
-).round(2)
-print(segment_analysis)
-
-print("\n Top Recommendations:")
-print("1. Focus retention on High Value churning customers")
-print("2. Reward Champions with exclusive loyalty perks")
-print("3. Re-engage At Risk customers with targeted offers")
-print("4. Analyse Lost Customers for product feedback")
+with tab5:
+    st.caption("Everything in one picture, plus the SQL results behind it.")
+    with tempfile.TemporaryDirectory() as tmp:
+        st.image(str(report.make_dashboard(res, Path(tmp) / "dashboard.png")))
+    for name, table in res["sql"].items():
+        st.subheader(name.replace("_", " ").capitalize())
+        st.dataframe(table, hide_index=True)
