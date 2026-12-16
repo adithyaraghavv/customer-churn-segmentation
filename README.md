@@ -93,14 +93,24 @@ python -m pip install -r requirements-dev.txt
 ```
 On Windows Command Prompt, activate with `.venv\Scripts\activate.bat` instead.
 
-### Run
+### Easiest way: `npm run dev`
+If you have Node.js 18+ and Python 3.10+, one command does everything (creates `.venv`,
+installs the packages the first time, downloads the data, starts the app):
+```bash
+npm run dev        # app at http://localhost:8501  (Ctrl+C to stop)
+npm run analyze    # same as python -m churn
+npm run test       # same as python -m pytest
+```
+There are no Node packages to install; `npm` just runs `scripts/dev.mjs`.
+
+### Run (manual)
 ```bash
 python -m churn          # downloads the data, runs everything, writes results/ and docs/ (~20 s)
 streamlit run app.py     # interactive app at http://localhost:8501
 python -m pytest         # 30 tests, no internet needed
 ```
 
-Tested on Linux with Python 3.13 (pandas 3.1.2, scikit-learn 1.10.0, Streamlit 1.68.0). The
+`npm run dev` was tested on Linux only. Tested on Linux with Python 3.13 (pandas 3.1.2, scikit-learn 1.10.0, Streamlit 1.68.0). The
 GitHub Actions workflow in `.github/workflows/ci.yml` also runs the tests on Windows, macOS and
 Python 3.10, but those runs only exist once the workflow has executed on GitHub.
 
@@ -123,9 +133,11 @@ tests/                 30 tests (synthetic data, no network)
 |---|---|
 | `python` not found (Windows) | Use `py -3` instead, or install Python from python.org and tick "Add to PATH". |
 | PowerShell says scripts are disabled | Run `Set-ExecutionPolicy -Scope Process Bypass`, then activate the venv again. |
+| `ModuleNotFoundError: No module named 'numpy'` (or pandas, streamlit...) | The install did not finish (for example it was stopped with Ctrl+C). Run `python -m pip install -r requirements-dev.txt` again and wait for `Successfully installed ...`. Make sure the prompt shows `(.venv)`. |
 | `ModuleNotFoundError: churn` | Run commands from the repository root (the folder containing `app.py`). |
 | Dataset download fails (firewall, proxy, SSL error) | Download the CSV from the URL printed in the error, save it as `data/telco_churn.csv`, and run again. Behind a corporate proxy you may need to set `SSL_CERT_FILE` to your organisation's certificate bundle. |
 | `pip install` fails building a package | Upgrade pip (`python -m pip install --upgrade pip`) and use Python 3.10–3.13. |
+| Streamlit asks for an email or shows a usage-statistics prompt | Press Enter to skip. To turn it off: `streamlit run app.py --browser.gatherUsageStats false`. |
 | Port 8501 already in use | `streamlit run app.py --server.port 8502` |
 | App is slow the first time | It downloads the data and trains the models (about 15–20 s), then caches them. |
 | Numbers differ slightly from the README | Library versions differ. The README numbers come from the versions listed under Run. |

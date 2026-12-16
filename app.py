@@ -2,9 +2,12 @@
 
 Run with:  streamlit run app.py
 """
+import tempfile
+from pathlib import Path
+
 import streamlit as st
 
-from churn import business, data, pipeline
+from churn import business, data, pipeline, report
 
 st.set_page_config(page_title="Customer churn & segmentation", layout="wide")
 st.title("Customer segmentation & churn prediction")
@@ -39,7 +42,8 @@ a = business.Assumptions(offer_cost, save_rate, horizon)
 curve = business.targeting_curve(test["churn"], test["churn_probability"], test["MonthlyCharges"], a)
 best = business.summarize(curve)
 
-tab1, tab2, tab3, tab4 = st.tabs(["Model", "Segments", "At-risk customers", "Business case"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs(
+    ["Model", "Segments", "At-risk customers", "Business case", "Full dashboard"])
 
 with tab1:
     m, b = res["test_metrics"], res["baseline_test_metrics"]
@@ -79,3 +83,11 @@ with tab4:
         st.write(f"Contacting everyone would net ${best['net_if_contact_everyone']:,.0f}; "
                  f"contacting the same number at random ${best['net_if_random_same_count']:,.0f}.")
     st.line_chart(curve.set_index("pct_contacted")["cumulative_net"])
+
+with tab5:
+    st.caption("Everything in one picture, plus the SQL results behind it.")
+    with tempfile.TemporaryDirectory() as tmp:
+        st.image(str(report.make_dashboard(res, Path(tmp) / "dashboard.png")))
+    for name, table in res["sql"].items():
+        st.subheader(name.replace("_", " ").capitalize())
+        st.dataframe(table, hide_index=True)

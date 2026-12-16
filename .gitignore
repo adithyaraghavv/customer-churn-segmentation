@@ -10,3 +10,4 @@ venv/
 data/
 *.part
 .ipynb_checkpoints/
+node_modules/
