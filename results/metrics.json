@@ -1,0 +1,205 @@
+{
+  "n_customers": 7043,
+  "churn_rate": 0.2653698707936959,
+  "n_train": 5634,
+  "n_test": 1409,
+  "cv_results": {
+    "majority_baseline": {
+      "cv_roc_auc_mean": 0.5,
+      "cv_roc_auc_std": 0.0,
+      "cv_pr_auc_mean": 0.2653532460941748
+    },
+    "logistic_regression": {
+      "cv_roc_auc_mean": 0.8462007441910661,
+      "cv_roc_auc_std": 0.012576130140361557,
+      "cv_pr_auc_mean": 0.6616561497949907
+    },
+    "random_forest": {
+      "cv_roc_auc_mean": 0.8447158376517917,
+      "cv_roc_auc_std": 0.009127967409062661,
+      "cv_pr_auc_mean": 0.6551454746983454
+    }
+  },
+  "best_model": "logistic_regression",
+  "threshold": 0.32999999999999996,
+  "test_metrics": {
+    "roc_auc": 0.8421349040274871,
+    "pr_auc": 0.6343385058492537,
+    "accuracy": 0.7615330021291696,
+    "precision": 0.538,
+    "recall": 0.7192513368983957,
+    "f1": 0.6155606407322655,
+    "threshold": 0.32999999999999996
+  },
+  "baseline_test_metrics": {
+    "roc_auc": 0.5,
+    "pr_auc": 0.2654364797728886,
+    "accuracy": 0.7345635202271115,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "threshold": 0.5
+  },
+  "feature_importance": [
+    {
+      "feature": "tenure",
+      "auc_drop": 0.17236818310987104
+    },
+    {
+      "feature": "InternetService",
+      "auc_drop": 0.03871554418868994
+    },
+    {
+      "feature": "Contract",
+      "auc_drop": 0.032781523676664294
+    },
+    {
+      "feature": "MonthlyCharges",
+      "auc_drop": 0.030430649203027717
+    },
+    {
+      "feature": "TotalCharges",
+      "auc_drop": 0.014274716474204929
+    },
+    {
+      "feature": "OnlineSecurity",
+      "auc_drop": 0.004060037717326747
+    },
+    {
+      "feature": "TechSupport",
+      "auc_drop": 0.0038701593944560518
+    },
+    {
+      "feature": "StreamingMovies",
+      "auc_drop": 0.0037892996460771266
+    }
+  ],
+  "segmentation": {
+    "k": 4,
+    "silhouette_by_k": {
+      "2": 0.4088648685703408,
+      "3": 0.395251921100294,
+      "4": 0.3976128893772301,
+      "5": 0.3588035527450433,
+      "6": 0.3672877084896373,
+      "7": 0.38159419377438186,
+      "8": 0.39022939559215414
+    },
+    "bootstrap_stability_ari": 0.9381090301978139
+  },
+  "assumptions": {
+    "offer_cost": 20.0,
+    "save_rate": 0.3,
+    "horizon_months": 12
+  },
+  "business_summary": {
+    "contact": 1022,
+    "pct_contacted": 0.7253371185237757,
+    "net_value": 76450.57999999999,
+    "net_if_contact_everyone": 69793.63999999998,
+    "net_if_random_same_count": 50623.917728885725
+  },
+  "segments": [
+    {
+      "segment": "Short tenure, high spend",
+      "customers": 2373,
+      "tenure": 15.053,
+      "MonthlyCharges": 77.579,
+      "n_services": 1.832,
+      "churn_rate": 0.474,
+      "share": 0.337
+    },
+    {
+      "segment": "Short tenure, low spend",
+      "customers": 1521,
+      "tenure": 10.16,
+      "MonthlyCharges": 29.58,
+      "n_services": 0.298,
+      "churn_rate": 0.242,
+      "share": 0.216
+    },
+    {
+      "segment": "Long tenure, high spend",
+      "customers": 2158,
+      "tenure": 56.89,
+      "MonthlyCharges": 90.594,
+      "n_services": 4.16,
+      "churn_rate": 0.154,
+      "share": 0.306
+    },
+    {
+      "segment": "Long tenure, low spend",
+      "customers": 991,
+      "tenure": 54.539,
+      "MonthlyCharges": 31.812,
+      "n_services": 0.581,
+      "churn_rate": 0.044,
+      "share": 0.141
+    }
+  ],
+  "sql": {
+    "churn_by_contract": [
+      {
+        "Contract": "Month-to-month",
+        "customers": 3875,
+        "churn_pct": 42.7,
+        "avg_monthly_charges": 66.4
+      },
+      {
+        "Contract": "One year",
+        "customers": 1473,
+        "churn_pct": 11.3,
+        "avg_monthly_charges": 65.05
+      },
+      {
+        "Contract": "Two year",
+        "customers": 1695,
+        "churn_pct": 2.8,
+        "avg_monthly_charges": 60.77
+      }
+    ],
+    "churn_by_tenure_band": [
+      {
+        "tenure_band": "0-11 months",
+        "customers": 2069,
+        "churn_pct": 48.3
+      },
+      {
+        "tenure_band": "12-23 months",
+        "customers": 1047,
+        "churn_pct": 29.5
+      },
+      {
+        "tenure_band": "24-47 months",
+        "customers": 1624,
+        "churn_pct": 20.9
+      },
+      {
+        "tenure_band": "48+ months",
+        "customers": 2303,
+        "churn_pct": 9.6
+      }
+    ],
+    "high_value_at_risk": [
+      {
+        "customers": 1465,
+        "churn_pct": 52.2,
+        "monthly_revenue_lost": 70928.35
+      }
+    ],
+    "churned_vs_stayed": [
+      {
+        "status": "stayed",
+        "customers": 5174,
+        "avg_monthly_charges": 61.27,
+        "avg_tenure_months": 37.6
+      },
+      {
+        "status": "churned",
+        "customers": 1869,
+        "avg_monthly_charges": 74.44,
+        "avg_tenure_months": 18.0
+      }
+    ]
+  }
+}
