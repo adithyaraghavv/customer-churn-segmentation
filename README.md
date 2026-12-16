@@ -136,19 +136,6 @@ This system directly enables:
 
 ---
 
-## 🏢 Real World Application
-
-This type of analysis is used by marketing agencies like **GALE** for brands including:
-
-| Brand | Use Case |
-|-------|---------|
-| ☕ Starbucks | Rewards program segmentation |
-| 🚗 Uber | Rider retention campaigns |
-| ✈️ Delta | SkyMiles loyalty tiers |
-| 🎸 Hard Rock | VIP customer identification |
-
----
-
 ## 📁 Project Structure
 customer-churn-segmentation/
 ├── customer_churn_segmentation.ipynb   # Main notebook with all code
